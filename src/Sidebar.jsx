@@ -1,8 +1,6 @@
-
-
 import React, { useState } from 'react';
 
-const Sidebar = ({ groups, setCurrentGroup, addGroup, deleteGroup }) => {
+const Sidebar = ({ groups, currentGroup, setCurrentGroup, addGroup, deleteGroup }) => {
   const [newGroup, setNewGroup] = useState('');
 
   const handleAddGroup = () => {
@@ -18,10 +16,13 @@ const Sidebar = ({ groups, setCurrentGroup, addGroup, deleteGroup }) => {
       <ul>
         {groups.map(group => (
           <li key={group} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-            <span style={{ cursor: 'pointer' }} onClick={() => setCurrentGroup(group)}>{group}</span>
-            {group !== 'General' && (
-              <button onClick={() => deleteGroup(group)} style={{ color: 'red', fontSize: '12px' }}>X</button>
-            )}
+            <span 
+              style={{ cursor: 'pointer', fontWeight: group === currentGroup ? 'bold' : 'normal' }} 
+              onClick={() => setCurrentGroup(group)}
+            >
+              {group}
+            </span>
+            <button onClick={() => deleteGroup(group)} style={{ color: 'red', fontSize: '12px' }}>X</button>
           </li>
         ))}
       </ul>

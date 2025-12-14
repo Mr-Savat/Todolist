@@ -1,15 +1,40 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import TodoInput from './TodoInput';
 import TodoList from './TodoList';
 import SearchBar from './SearchBar';
 import Sidebar from './Sidebar';
+
 const App = () => {
-  const [todos, setTodos] = useState([]);
+  // Load from localStorage or default empty array
+  const [todos, setTodos] = useState(() => {
+    return JSON.parse(localStorage.getItem('todos')) || [];
+  });
+  const [groups, setGroups] = useState(() => {
+    return JSON.parse(localStorage.getItem('groups')) || [];
+  });
+  const [currentGroup, setCurrentGroup] = useState(() => {
+    return localStorage.getItem('currentGroup') || '';
+  });
   const [searchText, setSearchText] = useState('');
-  const [groups, setGroups] = useState(['General']);
-  const [currentGroup, setCurrentGroup] = useState('General');
+
+  // Save todos, groups, currentGroup to localStorage whenever they change
+  useEffect(() => {
+    localStorage.setItem('todos', JSON.stringify(todos));
+  }, [todos]);
+
+  useEffect(() => {
+    localStorage.setItem('groups', JSON.stringify(groups));
+  }, [groups]);
+
+  useEffect(() => {
+    localStorage.setItem('currentGroup', currentGroup);
+  }, [currentGroup]);
 
   const addTodo = (text) => {
+    if(!currentGroup) {
+      alert('Please select a group first!');
+      return;
+    }
     setTodos([...todos, { id: Date.now(), text, group: currentGroup }]);
   };
 
@@ -24,15 +49,14 @@ const App = () => {
   const addGroup = (groupName) => {
     if(groupName && !groups.includes(groupName)) {
       setGroups([...groups, groupName]);
+      setCurrentGroup(groupName);
     }
   };
 
   const deleteGroup = (groupName) => {
     setGroups(groups.filter(g => g !== groupName));
-    // បើក្រុមដែលកំពុងមើលត្រូវបានលុប, ប្តូរ currentGroup ទៅក្រុមទីមួយ
-    if(currentGroup === groupName) setCurrentGroup(groups[0] || 'General');
-    // លុប todos របស់ក្រុមនោះផង
     setTodos(todos.filter(todo => todo.group !== groupName));
+    if(currentGroup === groupName) setCurrentGroup('');
   };
 
   const filteredTodos = todos.filter(todo => 
@@ -41,9 +65,10 @@ const App = () => {
   );
 
   return (
-    <div className="app" style={{ display: 'flex', padding: '20px' }}>
+    <div style={{ display: 'flex', padding: '20px' }}>
       <Sidebar 
         groups={groups} 
+        currentGroup={currentGroup}
         setCurrentGroup={setCurrentGroup} 
         addGroup={addGroup} 
         deleteGroup={deleteGroup} 
