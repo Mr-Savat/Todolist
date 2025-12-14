@@ -1,8 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import TodoInput from './TodoInput';
-import TodoList from './TodoList';
-import SearchBar from './SearchBar';
-import Sidebar from './Sidebar';
+import { Sidebar, SearchBar, TodoInput, TodoList } from './components';
 
 const App = () => {
   // Load from localStorage or default empty array
